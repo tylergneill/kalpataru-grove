@@ -1,0 +1,27 @@
+{#- Link-preview tags (Open Graph + Twitter card), included in every page's <head>.
+
+    Scrapers (Slack, iMessage, Facebook, X, LinkedIn, ...) build the card shown for a
+    shared kalpataru-grove.info link from these; without og:image they guess, or show
+    only the favicon. Every page uses one site-wide screenshot of the landing page.
+    A page can set `og_title` before including this; otherwise the card says
+    "Kalpataru Grove".
+
+    URLs must be absolute, so the production origin is spelled out here rather than
+    taken from the request (which may be staging or local).
+
+    apple-touch-icon is the fallback iMessage and iOS use when there is no og:image;
+    it must be an opaque PNG (the small favicons are transparent). -#}
+{%- set og_origin = 'https://kalpataru-grove.info' -%}
+{%- set og_description = 'An integrated project ecosystem for enriching Sanskrit text data online: HANSEL, Skrutable, SETI, Pāṇḍitya and Vātāyana.' -%}
+    <link rel="apple-touch-icon" href="/static/web/apple-touch-icon.png">
+    <meta name="description" content="{{ og_description }}">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Kalpataru Grove">
+    <meta property="og:title" content="{{ og_title | default('Kalpataru Grove') }}">
+    <meta property="og:description" content="{{ og_description }}">
+    <meta property="og:url" content="{{ og_origin }}{{ request.path }}">
+    <meta property="og:image" content="{{ og_origin }}/static/web/og-image.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="594">
+    <meta property="og:image:alt" content="The Kalpataru Grove landing page, listing its tools beside the circuit-board tree logo">
+    <meta name="twitter:card" content="summary_large_image">
