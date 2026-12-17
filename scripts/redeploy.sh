@@ -144,15 +144,21 @@ echo "➤ Stopping/removing old container (ignore 'No such …' warnings)"
 docker stop  "$CONTAINER" 2>/dev/null || true
 docker rm    "$CONTAINER" 2>/dev/null || true
 
+# Publish on loopback only (IPv4 and IPv6), so apps are reachable just from
+# this server, i.e. through nginx ("localhost" resolves to both 127.0.0.1 and
+# ::1). A bare "PORT:PORT" binds 0.0.0.0 and [::], and Docker's own iptables
+# rules let that past ufw, exposing every app port to the internet.
+local PUBLISH=(-p "127.0.0.1:${PORT}:${PORT}" -p "[::1]:${PORT}:${PORT}")
+
 echo "➤ Final docker run command:"
 echo docker run --name "$CONTAINER" -d \
-     -p "${PORT}:${PORT}" \
+     "${PUBLISH[@]}" \
      "${RUN_OPTS[@]}" \
      "${IMAGE}:${VER}"
 
 echo "➤ Running ${CONTAINER} on port ${PORT}"
 docker run --name "$CONTAINER" -d \
-          -p "${PORT}:${PORT}" \
+          "${PUBLISH[@]}" \
           "${RUN_OPTS[@]}" \
           "${IMAGE}:${VER}"
 
